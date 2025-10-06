@@ -2,14 +2,34 @@ import axios from 'axios';
 
 const BASE_URL = 'https://8080-caebdbaafaabacaabdbfafcadaacbcadfeccd.premiumproject.examly.io/api/clubs';
 
+// Create axios instance
 const apiClient = axios.create({
   baseURL: BASE_URL,
   headers: {
     'Content-Type': 'application/json',
   },
-  withCredentials: true
+  withCredentials: true, // include cookies if backend uses session
 });
 
+// Function to get auth token from localStorage
+const getAuthHeader = () => {
+  const token = localStorage.getItem('token'); // or wherever you store JWT
+  return token ? { Authorization: `Bearer ${token}` } : {};
+};
+
+// Add a request interceptor to automatically include auth header
+apiClient.interceptors.request.use(
+  (config) => {
+    config.headers = {
+      ...config.headers,
+      ...getAuthHeader(),
+    };
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+// ✅ API calls
 export const addClub = async (club) => {
   const response = await apiClient.post('/addClub', club);
   return response.data;
